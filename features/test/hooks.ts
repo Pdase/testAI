@@ -26,7 +26,7 @@ BeforeAll(async function () {
 Before(async function () {
     FileCleanupManager.ensureDirectories();
     
-    const videosDir = path.join(process.cwd(), 'videos');
+    const videosDir = path.join(process.cwd(), 'videos1');
 
     context = await browser.newContext({ 
         ignoreHTTPSErrors: true,
