@@ -1,0 +1,86 @@
+trigger:
+  branches:
+    include:
+      - master
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  NODE_ENV: 'qa1'
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '20.x'
+    displayName: 'Install Node.js'
+
+  - script: |
+      npm ci
+    displayName: 'Install dependencies'
+    workingDirectory: '$(Build.SourcesDirectory)/ScoutsPlaywrightBdd'
+  - script: |
+      sudo apt-get update
+      sudo apt-get install -y xvfb
+    displayName: 'Install xvfb for headed Playwright'
+
+  - script: |
+      mkdir -p reports screenshots/failures videos/failures
+      npx playwright install --with-deps
+      xvfb-run -a npm test  
+    displayName: 'Run Playwright Tests (headed mode)'
+    workingDirectory: '$(Build.SourcesDirectory)/ScoutsPlaywrightBdd'
+    env:
+      CI: true
+      NODE_ENV: $(NODE_ENV)
+      BASE_URL: $(BASE_URL_CRM)
+      BASE_URL_PORTAL: $(BASE_URL_PORTAL)
+      CRM_USERNAME: $(CRM_USERNAME)
+      CRM_PASSWORD: $(CRM_PASSWORD)
+      PORTAL_USERNAME: $(PORTAL_USERNAME)
+      PORTAL_PASSWORD: $(PORTAL_PASSWORD)
+    continueOnError: true
+
+  - script: |
+      mkdir -p $(Build.SourcesDirectory)/ScoutsPlaywrightBdd/features/support/
+      cp -r $(Build.SourcesDirectory)/ScoutsPlaywrightBdd/reports/* $(Build.SourcesDirectory)/ScoutsPlaywrightBdd/features/support/ || echo "No reports to copy"
+      echo "Listing contents of support directory before publishing:"
+      ls -R $(Build.SourcesDirectory)/ScoutsPlaywrightBdd/features/support/
+    displayName: 'Copy reports and list support directory'
+    condition: always()
+
+  - script: |
+      mkdir -p $(Build.ArtifactStagingDirectory)/test-artifacts
+      cp -r $(Build.SourcesDirectory)/ScoutsPlaywrightBdd/features/support/* $(Build.ArtifactStagingDirectory)/test-artifacts/ || echo "No reports to copy"
+      cp -r $(Build.SourcesDirectory)/ScoutsPlaywrightBdd/videos $(Build.ArtifactStagingDirectory)/test-artifacts/ || echo "No videos to copy"
+      cp -r $(Build.SourcesDirectory)/ScoutsPlaywrightBdd/screenshots $(Build.ArtifactStagingDirectory)/test-artifacts/ || echo "No screenshots to copy"
+    displayName: 'Consolidate Test Artifacts'
+    condition: always()
+
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish All Test Artifacts'
+    condition: always()
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)/test-artifacts'
+      ArtifactName: TestArtifacts
+      publishLocation: 'Container'
+
+  - task: PublishTestResults@2
+    inputs:
+      testResultsFormat: 'VSTest'
+      testResultsFiles: '**/*cucumber_report.json'
+      searchFolder: '$(Build.SourcesDirectory)/ScoutsPlaywrightBdd/reports'
+      mergeTestResults: true
+      testRunTitle: 'Cucumber BDD Test Results'
+    displayName: 'Publish Test Results'
+    condition: always()
+
+  - task: PublishTestResults@2
+    inputs:
+      testResultsFormat: 'JUnit'
+      testResultsFiles: 'results.xml'
+      searchFolder: '$(Build.SourcesDirectory)/test-results/junit'
+      mergeTestResults: true
+      testRunTitle: 'show junit report'
+    displayName: 'Publish junit Results'
