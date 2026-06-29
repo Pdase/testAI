@@ -16,7 +16,7 @@ When('the user adds a {string} to teams for country {string}', async function (m
     storedEmail = userData.email;
     userFullName = userData.fullName;
     console.log('Team member created with email:', storedEmail);
-    console.log('Team member full name:', userFullName);
+    console.log('Team member full name1:', userFullName);
 });
 
 When('the new user registers himself',{timeout: 300000}, async function () {
