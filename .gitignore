@@ -1,0 +1,19 @@
+
+# Environment variables
+.env
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Test Results and Reports
+screenshots/
+videos/
+reports/
+*.json
+*.html
+cucumber_report.json
+cucumber_report.html
