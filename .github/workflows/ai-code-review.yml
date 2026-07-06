@@ -23,6 +23,9 @@ on:
       - '**/fixtures/**'
       - '**/tests/**'
       - 'playwright.config.*'
+      - '**/steps/**'
+      - '**/hooks.ts'
+      - '**/utils/**'
   workflow_dispatch:
     inputs:
       pr_number:
