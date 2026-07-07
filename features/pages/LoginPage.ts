@@ -78,10 +78,11 @@ class LoginPage extends BasePage {
 
   async navigateToDynamicsCRM(): Promise<void> {
     console.log('Navigating to Dynamics CRM...');
-    await this.navigateToUrl(process.env.BASE_URL || '');
+    await this.navigateToUrl("http:test://localhost:3000");
+    console.log('navigated');
     await this.page.setViewportSize(this.DEFAULT_VIEWPORT);
     await this.page.waitForLoadState('networkidle', { timeout: 60000 });
-    await this.emailInput.fill(process.env.CRM_USERNAME || '');
+    await this.emailInput.fill("username" );
     await this.submitButton.click();
     await this.passwordInput.fill(process.env.CRM_PASSWORD !);
     await this.submitButton.click();
